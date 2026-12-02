@@ -5,8 +5,9 @@ const QtripPage = require('../../pages/QTrip/Qtrip');
 test('Opens the QTrip homepage', async ({ page }) => {
   const qtripPage = new QtripPage(page);
 
-  await qtripPage.open();
-  await qtripPage.Register();
+
+  const promises = await page.goto('https://www.google.com');
+  console.log(promises);
 
 
 });

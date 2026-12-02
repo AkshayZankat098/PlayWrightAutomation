@@ -1,7 +1,7 @@
+import { defineConfig} from '@playwright/test';
 
-const { defineConfig } = require('@playwright/test');
 
-module.exports = defineConfig({
+export default defineConfig ({
   testDir: './tests',
   testMatch: '**/*.spec.js',
 
