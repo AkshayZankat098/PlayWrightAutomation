@@ -1,6 +1,18 @@
 {
-  "matrixVyom": {
-    "username": "sm",
-    "password": "admin"
+  "Valid" : {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+
+  "Invalid" : {
+    "username": "standard_user0101",
+    "password": "Test"
+  }, 
+
+  "Locked_User" : {
+    "username": "locked_out_user",
+    "password": "secret_sauce"
   }
+
+
 }

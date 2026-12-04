@@ -1,5 +1,5 @@
-const Qtrip = 'https://qtripdynamic-qa-frontend.vercel.app/';
+const saucedemo = 'https://www.saucedemo.com/';
 
 module.exports = {
-  Qtrip
+  saucedemo
 };

@@ -1,7 +1,7 @@
-import { defineConfig} from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
+export default defineConfig({
 
-export default defineConfig ({
   testDir: './tests',
   testMatch: '**/*.spec.js',
 
@@ -9,24 +9,31 @@ export default defineConfig ({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: 1,
   timeout: 30_000,
 
   // Reports
   reporter: [
     ['list'],
-    [
-      'html',
-      {
-        outputFolder: 'reports',
-        open: 'never',
-      },
-    ],
+    ['html', {
+      outputFolder: 'reports',
+      open: 'never',
+    }],
   ],
 
   // Shared browser settings
   use: {
-    headless: Boolean(process.env.CI),
+    headless: false,
+
+    launchOptions: {
+      slowMo: 500,
+      args: process.env.CI ? [] : ['--start-maximized'],
+    },
+
+    viewport: process.env.CI
+      ? { width: 1280, height: 720 }
+      : null,
+
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'on-first-retry',
@@ -38,17 +45,8 @@ export default defineConfig ({
       name: 'chromium',
       use: {
         browserName: 'chromium',
-
-        launchOptions: {
-          args: process.env.CI
-            ? []
-            : ['--start-maximized'],
-        },
-
-        viewport: process.env.CI
-          ? { width: 1280, height: 720 }
-          : null,
       },
     },
   ],
+
 });
