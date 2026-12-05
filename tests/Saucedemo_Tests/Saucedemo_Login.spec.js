@@ -1,32 +1,63 @@
-import { expect } from '@playwright/test';
-import { test } from '../Tests_Fixtures/Objects_fixture';
-import { saucedemo } from '../../constants/constants';
+import { test, expect } from "@playwright/test";
+import { apps, getSauceDemoCredentials } from "../../config/apps.js";
+import { SaucedemoLoginPage } from "../../pages/Saucedemo_POMs/Saucedemo_Login.js";
 
-test('Login success with valid credentials', async ({ saucedemoPage }) => {
-  await saucedemoPage.login_With_Valid_Credentials();
-  await expect(saucedemoPage.page).toHaveURL(/\/inventory\.html$/);
-  await expect(saucedemoPage.page.getByText('Products', { exact: true })).toBeVisible();
+test("Login succeeds with standard credentials @smoke @regression @standard_user", async ({
+  page,
+}) => {
+  const loginPage = new SaucedemoLoginPage(page);
+  const credentials = getSauceDemoCredentials("standard_user");
+
+  await loginPage.open();
+  await loginPage.loginWithCredentials(
+    credentials.username,
+    credentials.password,
+  );
+
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(page.getByText("Products", { exact: true })).toBeVisible();
 });
 
+test("Login rejects invalid credentials @regression @standard_user", async ({
+  page,
+}) => {
+  const loginPage = new SaucedemoLoginPage(page);
+  const credentials = getSauceDemoCredentials("standard_user");
 
-test('Login failure with invalid credentials', async ({ saucedemoPage }) => {
-  await saucedemoPage.login_With_Invalid_Credentials();
-  await expect(saucedemoPage.page.locator('[data-test="error"]')).toHaveText('Epic sadface: Username and password do not match any user in this service');
+  await loginPage.open();
+  await loginPage.loginWithCredentials(
+    `${credentials.username}-invalid`,
+    credentials.password,
+  );
+
+  await expect(loginPage.errorMessage).toHaveText(
+    "Epic sadface: Username and password do not match any user in this service",
+  );
 });
 
-test('Login with locked out user credentials', async ({ saucedemoPage }) => {
-  await saucedemoPage.login_With_Locked_Out_User_Credentials();
-  await expect(saucedemoPage.page.locator('[data-test="error"]')).toHaveText('Epic sadface: Sorry, this user has been locked out.');
-  await expect(saucedemoPage.page).toHaveURL(saucedemo);
+test("Login rejects a locked-out user @regression @locked_out_user", async ({
+  page,
+}) => {
+  const loginPage = new SaucedemoLoginPage(page);
+
+  await loginPage.open();
+  await loginPage.loginAs("locked_out_user");
+
+  await expect(loginPage.errorMessage).toHaveText(
+    "Epic sadface: Sorry, this user has been locked out.",
+  );
+  await expect(page).toHaveURL(`${apps.saucedemo.baseURL}/`);
 });
 
-test('Accessing protected URL while logged out', async ({ saucedemoPage }) => {
-  await saucedemoPage.Protected_URL_While_Logged_Out();
-  await expect(saucedemoPage.page).toHaveURL('https://www.saucedemo.com/');
-  await expect(saucedemoPage.page.locator('[data-test="error"]')).toHaveText("Epic sadface: You can only access '/inventory.html' when you are logged in.");
+test("Protected inventory redirects a logged-out user @regression @logged_out", async ({
+  page,
+}) => {
+  const loginPage = new SaucedemoLoginPage(page);
+
+  await loginPage.openProtectedInventoryWhileLoggedOut();
+
+  await expect(page).toHaveURL(`${apps.saucedemo.baseURL}/`);
+  await expect(loginPage.errorMessage).toHaveText(
+    "Epic sadface: You can only access '/inventory.html' when you are logged in.",
+  );
 });
-
-
-
-
-

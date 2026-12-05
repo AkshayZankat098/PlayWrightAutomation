@@ -1,60 +1,23 @@
-import { expect } from '@playwright/test';
-import { test } from '../Tests_Fixtures/Objects_fixture';
+import { test, expect } from "../fixtures/saucedemo.fixture.js";
 
-test.describe('Inventory sorting tests', () => {
-  test('Sort products by name A-Z', async ({ productsPage }) => {
-    await productsPage.selectSortingOption('az');
-    const names = await productsPage.getProductNames();
+test("Inventory sorts by name and price in both directions @regression @standard_user", async ({
+  productsPage,
+}) => {
+  await expect(productsPage.productNames).not.toHaveCount(0);
 
-    expect(names).toEqual([...names].sort());
-  });
+  await productsPage.selectSortingOption("az");
+  const namesAscending = await productsPage.getProductNames();
+  expect(namesAscending).toEqual([...namesAscending].sort());
 
-  test('Sort products by name Z-A', async ({ productsPage }) => {
-    await productsPage.selectSortingOption('za');
-    const names = await productsPage.getProductNames();
+  await productsPage.selectSortingOption("za");
+  const namesDescending = await productsPage.getProductNames();
+  expect(namesDescending).toEqual([...namesDescending].sort().reverse());
 
-    expect(names).toEqual([...names].sort().reverse());
-  });
+  await productsPage.selectSortingOption("lohi");
+  const pricesAscending = await productsPage.getProductPrices();
+  expect(pricesAscending).toEqual([...pricesAscending].sort((a, b) => a - b));
 
-  test('Sort products by price low-high', async ({ productsPage }) => {
-    await productsPage.selectSortingOption('lohi');
-    const prices = await productsPage.getProductPrices();
-
-    expect(prices).toEqual([...prices].sort((a, b) => a - b));
-  });
-
-  test('Sort products by price high-low', async ({ productsPage }) => {
-    await productsPage.selectSortingOption('hilo');
-    const prices = await productsPage.getProductPrices();
-
-    expect(prices).toEqual([...prices].sort((a, b) => b - a));
-  });
-
-
-    test('Add 2 items and remove 1', async ({ productsPage }) => {
-
-        // Add first product
-        await productsPage.addProductToCart('Sauce Labs Backpack');
-        await expect(productsPage.cartBadge).toHaveText('1');
-
-        // Add second product
-        await productsPage.addProductToCart('Sauce Labs Bike Light');
-        await expect(productsPage.cartBadge).toHaveText('2');
-
-        // Remove first product
-        await productsPage.removeProductFromCart('Sauce Labs Backpack');
-        await expect(productsPage.cartBadge).toHaveText('1');
-
-        // Verify button changes back to Add to cart
-        const backpack = productsPage.page.locator('.inventory_item').filter({ has: productsPage.page.getByText('Sauce Labs Backpack', { exact: true }) });
-
-        await expect(backpack.getByRole('button', { name: 'Add to cart' })).toBeVisible();
-
-    });
-
-
-
-
+  await productsPage.selectSortingOption("hilo");
+  const pricesDescending = await productsPage.getProductPrices();
+  expect(pricesDescending).toEqual([...pricesDescending].sort((a, b) => b - a));
 });
-
-

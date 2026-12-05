@@ -4,6 +4,7 @@ node_modules/
 
 # Playwright reports
 /reports/
+/allure-results/
 /playwright-report/
 /blob-report/
 

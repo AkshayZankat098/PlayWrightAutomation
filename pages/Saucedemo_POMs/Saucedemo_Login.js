@@ -1,46 +1,33 @@
-import {saucedemo} from '../../constants/constants';
-import credentials from '../../test-data/test-data.json' with { type: 'json' };
+import { apps, getSauceDemoCredentials } from "../../config/apps.js";
 
-
-class Saucedemo_Login {
+export class SaucedemoLoginPage {
 
   constructor(page) {
     this.page = page;
-    this.usernameInput = page.getByRole('textbox', { name: 'Username' })
-    this.passwordInput = page.getByLabel('Password')
-    this.loginButton = page.getByRole('button')
+    this.usernameInput = page.getByRole("textbox", { name: "Username" });
+    this.passwordInput = page.getByLabel("Password");
+    this.loginButton = page.getByRole("button", { name: "Login" });
+    this.errorMessage = page.getByTestId("error");
   }
 
-  async open () {
-      await this.page.goto(saucedemo);
+  async open() {
+    await this.page.goto(apps.saucedemo.baseURL);
   }
 
-  async clickLoginButton() {
+  async loginAs (role) {
+    const credentials = getSauceDemoCredentials(role);
+    await this.loginWithCredentials(credentials.username, credentials.password);
+  }
+
+  async loginWithCredentials(username, password) {
+    await this.usernameInput.fill(username);
+    await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
 
-  async login_With_Valid_Credentials() {
-    await this.usernameInput.fill(credentials.Valid.username);
-    await this.passwordInput.fill(credentials.Valid.password);
-    await this.clickLoginButton();
+  async openProtectedInventoryWhileLoggedOut() {
+    await this.page.goto(
+      new URL("/inventory.html", apps.saucedemo.baseURL).toString(),
+    );
   }
-
-  async login_With_Invalid_Credentials() {
-    await this.usernameInput.fill(credentials.Invalid.username);
-    await this.passwordInput.fill(credentials.Invalid.password);
-    await this.clickLoginButton();
-  }
-
-  async login_With_Locked_Out_User_Credentials() {
-    await this.usernameInput.fill(credentials.Locked_User.username);
-    await this.passwordInput.fill(credentials.Locked_User.password);
-    await this.clickLoginButton();
-  } 
-
-  async Protected_URL_While_Logged_Out () {
-    await this.page.goto('https://www.saucedemo.com/inventory.html');
-  }
-
 }
-
-module.exports = Saucedemo_Login;

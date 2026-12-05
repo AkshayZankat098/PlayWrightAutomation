@@ -1,21 +1,56 @@
 name: Playwright Tests
 
 on:
-  push:
-    branches: [main, master]
   pull_request:
     branches: [main, master]
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  verify:
+    name: Lint and format checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
   test:
-    name: Run Playwright Tests
+    name: Run Playwright tests
+    needs: verify
     timeout-minutes: 60
     runs-on: ubuntu-latest
-
+    env:
+      SAUCEDEMO_BASE_URL: ${{ vars.SAUCEDEMO_BASE_URL }}
+      SAUCEDEMO_STANDARD_USER: ${{ vars.SAUCEDEMO_STANDARD_USER }}
+      SAUCEDEMO_LOCKED_OUT_USER: ${{ vars.SAUCEDEMO_LOCKED_OUT_USER }}
+      SAUCEDEMO_PROBLEM_USER: ${{ vars.SAUCEDEMO_PROBLEM_USER }}
+      SAUCEDEMO_PERFORMANCE_GLITCH_USER: ${{ vars.SAUCEDEMO_PERFORMANCE_GLITCH_USER }}
+      SAUCEDEMO_PASSWORD: ${{ secrets.SAUCEDEMO_PASSWORD }}
+      TODOMVC_BASE_URL: ${{ vars.TODOMVC_BASE_URL }}
+      RESTFUL_BOOKER_BASE_URL: ${{ vars.RESTFUL_BOOKER_BASE_URL }}
+      RESTFUL_BOOKER_USERNAME: ${{ secrets.RESTFUL_BOOKER_USERNAME }}
+      RESTFUL_BOOKER_PASSWORD: ${{ secrets.RESTFUL_BOOKER_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,11 +67,16 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright tests
+      - name: Run smoke tests on pull requests
+        if: github.event_name == 'pull_request'
+        run: npm run test:smoke
+
+      - name: Run full suite
+        if: github.event_name != 'pull_request'
         run: npm run test:ci
 
       - name: Upload HTML report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-html-report
@@ -44,8 +84,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Upload test results
-        if: ${{ !cancelled() }}
+      - name: Upload failure artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-test-results
@@ -54,16 +94,14 @@ jobs:
           retention-days: 30
 
   deploy-report:
-    name: Deploy Playwright Report
+    name: Deploy Playwright report
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     needs: test
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       pages: write
       id-token: write
-
     steps:
       - name: Download HTML report
         uses: actions/download-artifact@v4
@@ -77,5 +115,4 @@ jobs:
           path: reports/
 
       - name: Deploy to GitHub Pages
-        id: deployment
         uses: actions/deploy-pages@v4
