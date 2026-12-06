@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Add a todo item @smoke @regression", async ({ page }) => {
+  
   const todoPage = new TodoMVCPage(page);
 
   await todoPage.addTodo("Prepare interview examples");
