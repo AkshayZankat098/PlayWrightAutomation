@@ -1,0 +1,18 @@
+
+# Dependencies
+node_modules/
+
+# Playwright reports
+/reports/
+/allure-results/
+/playwright-report/
+/blob-report/
+
+# Test results and execution state
+/test-results/
+/playwright/.cache/
+/playwright/.auth/
+/.last-run.json
+
+# Environment variables and secrets
+.env

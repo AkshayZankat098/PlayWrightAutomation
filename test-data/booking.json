@@ -1,0 +1,47 @@
+[
+  {
+    "firstname": "Akshay",
+    "lastname": "Zankat",
+    "totalprice": 501,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2026-01-01",
+      "checkout": "2026-01-01"
+    },
+    "additionalneeds": "Breakfast"
+  },
+
+  {
+    "firstname": "James",
+    "lastname": "Brown",
+    "totalprice": 222,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-01-05"
+    },
+    "additionalneeds": "Dinner"
+  }, 
+
+  {
+  "firstname": "Akshay Updated",
+  "additionalneeds": "Lunch"
+  },
+
+  {
+    "username": "admin",
+    "password": "password123"
+  }, 
+
+{
+    "firstname": 200,
+    "lastname": 500,
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+        "checkin": "2027-01-01",
+        "checkout": "2027-01-05"
+    },
+    "additionalneeds": "Breakfast"
+}
+]
